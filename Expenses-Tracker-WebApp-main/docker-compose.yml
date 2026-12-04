@@ -1,40 +1,51 @@
-version: "3.8"
 services:
-  mysql:
-    image: mysql:latest
-    container_name: mysql
+
+  postgres:
+    image: postgres:17
+    container_name: postgres
+
     environment:
-      MYSQL_ROOT_PASSWORD: Test@123
-      MYSQL_DATABASE: expenses_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Sumit@456
+      POSTGRES_DB: expenses_tracker
+
     volumes:
-      - ./mysql-data:/var/lib/mysql
+      - ./postgres-data:/var/lib/postgresql/data
+
     networks:
       - appbridge
+
     healthcheck:
-      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-pTest@123"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 30s
+
     restart: always
 
+
   mainapp:
-    image: snehcreate/expensetracker_v3
+    build: .
     container_name: Expensetracker
+
     environment:
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/expenses_tracker?allowPublicKeyRetrieval=true&useSSL=false"
-      SPRING_DATASOURCE_PASSWORD: Test@123
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/expenses_tracker"
+      SPRING_DATASOURCE_PASSWORD: Sumit@456
+
     ports:
       - "8080:8080"
+
     networks:
       - appbridge
+
     depends_on:
-      - mysql
+      postgres:
+        condition: service_healthy
+
     restart: always
+
 
 networks:
   appbridge:
-
-volumes:
-  mysql-data:
