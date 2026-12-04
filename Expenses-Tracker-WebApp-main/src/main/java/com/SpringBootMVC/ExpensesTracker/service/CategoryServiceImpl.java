@@ -1,34 +1,34 @@
-
 package com.SpringBootMVC.ExpensesTracker.service;
 
 import com.SpringBootMVC.ExpensesTracker.entity.Category;
 import com.SpringBootMVC.ExpensesTracker.repository.CategoryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
 
+    @Autowired
     public CategoryServiceImpl(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
 
+    // Finds the category by name; if it does not exist yet, creates it.
     @Override
-    @Transactional
     public Category findCategoryByName(String name) {
-
         if (name == null || name.isBlank()) {
             return null;
         }
-
         String trimmed = name.trim();
-
-        return categoryRepository.findByName(trimmed)
-                .orElseGet(() -> categoryRepository.save(
-                        new Category(trimmed)
-                ));
+        Category category = categoryRepository.findByName(trimmed);
+        if (category == null) {
+            category = new Category();
+            category.setName(trimmed);
+            category = categoryRepository.save(category);
+        }
+        return category;
     }
 
     @Override
