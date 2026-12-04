@@ -1,29 +1,41 @@
+
 package com.SpringBootMVC.ExpensesTracker.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "category")
 public class Category {
+
     @Id
-    private int id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
     @Column(name = "name")
     private String name;
 
+    // Default Constructor
     public Category() {
     }
 
-    public Category(int id, String name) {
+    // Parameterized Constructor
+    public Category(Integer id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public int getId() {
+    // Getter
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    // Setter
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -31,6 +43,7 @@ public class Category {
         return name;
     }
 
+    // Setter
     public void setName(String name) {
         this.name = name;
     }
